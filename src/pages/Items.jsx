@@ -5,7 +5,7 @@ import {
 } from "@mui/material";
 import NumberField from "../NumberField";
 import productNames from "../data/productNames.json";
-import { showPacking, showQty, showWeight, toDay } from "../stock";
+import { showPacking, showSum, showWeight, toDay } from "../stock";
 
 export default function Items({ items, entries, saveItem, saveEntry, setToast }) {
   const [editing, setEditing] = useState(null);
@@ -87,7 +87,7 @@ function ItemForm({ item, items, entries, saveItem, saveEntry, setToast, onClose
               freeSolo options={productNames} inputValue={name} onInputChange={(_, next) => setName(next)}
               renderInput={(params) => <TextField {...params} label="Product name" />}
             />
-            <NumberField label="Pieces in 1 case" value={pcsPerCase} onChange={setPcsPerCase} disabled={used}
+            <NumberField label="Pcs in 1 case" value={pcsPerCase} onChange={setPcsPerCase} disabled={used}
               helperText={used ? "Cannot change after entries are made. For a new case size, add a new item." : undefined} />
             <Stack direction="row" spacing={1.5}>
               <NumberField decimal label="Weight of 1 piece" value={weight} onChange={setWeight} fullWidth />
@@ -103,7 +103,7 @@ function ItemForm({ item, items, entries, saveItem, saveEntry, setToast, onClose
                   <NumberField label="Full cases" value={cases} onChange={setCases} fullWidth />
                   <NumberField label="Loose pieces" value={loose} onChange={setLoose} fullWidth />
                 </Stack>
-                {ready && opening > 0 && <Typography color="text.secondary" sx={{ mt: 1 }}>Starting stock: {showQty(opening, draft.pcsPerCase)}</Typography>}
+                {ready && opening > 0 && <Typography color="text.secondary" sx={{ mt: 1 }}>Starting stock: {showSum(opening, draft.pcsPerCase)}</Typography>}
               </Box>
             )}
             <NumberField label="Low stock warning" value={lowCases} onChange={setLowCases} helperText="Optional. Warns you when there are fewer cases than this." />

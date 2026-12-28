@@ -4,14 +4,15 @@ import {
 } from "@mui/material";
 import EntryList from "../EntryList";
 import NumberField from "../NumberField";
-import { availableOn, balances, newestFirst, showDay, showPacking, showPcs, showQty, showWeight, toDay } from "../stock";
+import { availableOn, balances, newestFirst, showDay, showPacking, showQty, showSum, showWeight, toDay, withPacking } from "../stock";
 import { brand } from "../theme";
 
-export default function Entry({ items, entries, saveEntry, cancelEntry, setToast, startItem, goItems }) {
+export default function Entry({ items, entries, saveItem, saveEntry, cancelEntry, setToast, startItem, goItems }) {
   const [type, setType] = useState("in");
   const [itemId, setItemId] = useState(startItem);
   const [pickedDate, setDate] = useState(null); // null = today, even if left open overnight
   const [cases, setCases] = useState("");
+  const [perCase, setPerCase] = useState(() => String(items.find((i) => i.id === startItem)?.pcsPerCase || ""));
   const [loose, setLoose] = useState("");
   const [party, setParty] = useState("");
   const [note, setNote] = useState("");
@@ -19,7 +20,11 @@ export default function Entry({ items, entries, saveEntry, cancelEntry, setToast
   const today = toDay();
   const date = pickedDate || today;
   const isIn = type === "in";
-  const item = items.find((i) => i.id === itemId) || null;
+  const picked = items.find((i) => i.id === itemId) || null;
+  const size = Number(perCase);
+  // Cartons of another size are counted as their own item, so "cases" always means one size.
+  const listed = picked && withPacking(items, picked, size);
+  const item = picked && size > 0 ? listed || { ...picked, id: undefined, pcsPerCase: size, lowCases: 0 } : null;
   const pcs = item ? Number(cases) * item.pcsPerCase + Number(loose) : 0;
   const now = item ? balances(entries)[item.id] || 0 : 0;
   const available = item ? Math.max(0, availableOn(entries, item.id, date)) : 0;
@@ -32,7 +37,9 @@ export default function Entry({ items, entries, saveEntry, cancelEntry, setToast
   function submit(event) {
     event.preventDefault();
     if (!item || !pcs || tooMuch || badDate) return;
-    const saved = saveEntry({ itemId: item.id, type, date, pcs, party: party.trim(), note: note.trim() });
+    const target = listed || saveItem(item);
+    if (!target) return;
+    const saved = saveEntry({ itemId: target.id, type, date, pcs, party: party.trim(), note: note.trim() });
     if (!saved) return;
     setToast({
       key: saved.id,
@@ -41,6 +48,7 @@ export default function Entry({ items, entries, saveEntry, cancelEntry, setToast
     });
     // Keep date and party: a delivery usually has several items.
     setItemId(null);
+    setPerCase("");
     setCases("");
     setLoose("");
     setNote("");
@@ -69,7 +77,11 @@ export default function Entry({ items, entries, saveEntry, cancelEntry, setToast
           slotProps={{ inputLabel: { shrink: true }, htmlInput: { max: today } }}
         />
         <Autocomplete
-          options={items} value={item} onChange={(_, next) => setItemId(next?.id ?? null)}
+          options={items} value={picked}
+          onChange={(_, next) => {
+            setItemId(next?.id ?? null);
+            setPerCase(String(next?.pcsPerCase || ""));
+          }}
           getOptionLabel={(i) => i.name} getOptionKey={(i) => i.id} isOptionEqualToValue={(a, b) => a.id === b.id}
           renderOption={({ key, ...props }, i) => (
             <Box component="li" key={key} {...props}>
@@ -77,13 +89,27 @@ export default function Entry({ items, entries, saveEntry, cancelEntry, setToast
             </Box>
           )}
           renderInput={(params) => (
-            <TextField {...params} label="Item" helperText={item ? `1 case = ${showPacking(item)}. In godown now: ${showQty(now, item.pcsPerCase)}` : "Type a few letters to find it"} />
+            <TextField {...params} label="Item" helperText={item ? `In godown now: ${showSum(now, item.pcsPerCase)}` : "Type a few letters to find it"} />
           )}
         />
-        <Stack direction="row" spacing={1.5}>
-          <NumberField label="No. of cases" value={cases} onChange={setCases} fullWidth />
-          <NumberField label="Loose pieces" value={loose} onChange={setLoose} fullWidth />
-        </Stack>
+        <Box sx={{ display: "grid", gridTemplateColumns: "1fr 20px 1fr", gap: 1, alignItems: "center", "& .sign": { textAlign: "center", fontSize: "1.5rem", fontWeight: 700 } }}>
+          <NumberField label="No. of cases" value={cases} onChange={setCases} />
+          <span className="sign">×</span>
+          <NumberField label="Pcs in 1 case" value={perCase} onChange={setPerCase} disabled={!picked} />
+          <NumberField label="+ Loose pcs" value={loose} onChange={setLoose} />
+          <span className="sign">=</span>
+          <Box sx={{ pl: 1 }}>
+            <Typography variant="body2" color="text.secondary">Total pieces</Typography>
+            <Typography sx={{ fontSize: "1.4rem", fontWeight: 700, lineHeight: 1.2 }}>{pcs.toLocaleString("en-IN")}</Typography>
+          </Box>
+        </Box>
+        {item && !listed && (
+          <Alert severity={isIn ? "info" : "warning"}>
+            {isIn
+              ? `New case size for ${item.name}. It will be counted separately from the other size.`
+              : `There are no cases of ${size} pcs of ${item.name} in the godown.`}
+          </Alert>
+        )}
         <Autocomplete
           freeSolo options={parties} inputValue={party} onInputChange={(_, next) => setParty(next)}
           renderInput={(params) => <TextField {...params} label={isIn ? "Came from (optional)" : "Sent to (optional)"} />}
@@ -93,12 +119,12 @@ export default function Entry({ items, entries, saveEntry, cancelEntry, setToast
         {pcs > 0 && !tooMuch && (
           <Paper sx={{ p: 1.5, bgcolor: isIn ? brand.inSoft : brand.outSoft }}>
             <Typography sx={{ fontWeight: 600 }}>
-              {showQty(pcs, item.pcsPerCase)} {isIn ? "in" : "out"} = {showPcs(pcs)} · {showWeight(item, pcs)}
+              {isIn ? "IN" : "OUT"}: {showSum(pcs, item.pcsPerCase)} · {showWeight(item, pcs)}
             </Typography>
-            <Typography>Godown will have {showQty(now + (isIn ? pcs : -pcs), item.pcsPerCase)}</Typography>
+            <Typography>Godown will have {showSum(now + (isIn ? pcs : -pcs), item.pcsPerCase)}</Typography>
           </Paper>
         )}
-        {tooMuch && (
+        {tooMuch && listed && (
           <Alert severity="error">
             Only {showQty(available, item.pcsPerCase)} can go out{date === today ? "" : ` on ${showDay(date)}`}. Please check the number.
           </Alert>

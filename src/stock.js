@@ -46,6 +46,17 @@ export function showQty(pcs, pcsPerCase) {
   return `${showCases(cases)} + ${showPcs(Math.abs(loose))}`;
 }
 
+/** The full sum, as written on a carton slip: "2 cases × 12 pcs + 7 pcs = 31 pcs" */
+export function showSum(pcs, pcsPerCase) {
+  const { cases, loose } = split(pcs, pcsPerCase);
+  if (!cases) return showPcs(pcs);
+  return `${showCases(cases)} × ${showPcs(pcsPerCase)}${loose ? ` + ${showPcs(Math.abs(loose))}` : ""} = ${showPcs(pcs)}`;
+}
+
+/** The same product in another case size, or undefined if it is not in the list. */
+export const withPacking = (items, item, pcsPerCase) =>
+  items.find((i) => i.name === item.name && i.weight === item.weight && i.unit === item.unit && i.pcsPerCase === pcsPerCase);
+
 /** Total weight in kg or L, whichever the item uses. */
 export function totalWeight(item, pcs) {
   const small = item.unit === "g" || item.unit === "ml";

@@ -4,7 +4,7 @@ import {
 } from "@mui/material";
 import EntryList from "../EntryList";
 import NumberField from "../NumberField";
-import { availableOn, balances, newestFirst, showCases, showPacking, showPcs, showQty, showWeight, split, toDay } from "../stock";
+import { availableOn, balances, newestFirst, showCases, showPacking, showPcs, showQty, showSum, showWeight, split, toDay } from "../stock";
 import { brand } from "../theme";
 
 export default function Stock({ items, entries, saveEntry, cancelEntry, setToast, goEntry, goItems }) {
@@ -61,15 +61,16 @@ export default function Stock({ items, entries, saveEntry, cancelEntry, setToast
               <Box sx={{ flexGrow: 1, minWidth: 0 }}>
                 <Typography sx={{ fontWeight: 600, fontSize: "1.05rem" }}>{item.name}</Typography>
                 <Typography variant="body2" color="text.secondary">
-                  1 case = {showPacking(item)}
+                  1 pc = {item.weight} {item.unit}
                 </Typography>
                 {isLow(item) && <Typography variant="body2" color="error" sx={{ fontWeight: 600 }}>{pcsOf(item) < 0 ? "Below zero: check entries" : "Running low"}</Typography>}
               </Box>
               <Box sx={{ textAlign: "right", flex: "none" }}>
-                <Typography sx={{ fontWeight: 700, fontSize: "1.2rem", color: isLow(item) ? brand.out : brand.ink }}>{showCases(cases)}</Typography>
+                <Typography sx={{ fontWeight: 700, fontSize: "1.1rem", color: isLow(item) ? brand.out : brand.ink }}>{showCases(cases)} × {showPcs(item.pcsPerCase)}</Typography>
                 <Typography variant="body2" color="text.secondary">
-                  {loose !== 0 && `+ ${showPcs(loose)} · `}{showWeight(item, pcsOf(item))}
+                  {loose !== 0 && `+ ${showPcs(loose)} `}= {showPcs(pcsOf(item))}
                 </Typography>
+                <Typography variant="body2" color="text.secondary">{showWeight(item, pcsOf(item))}</Typography>
               </Box>
             </Box>
           );
@@ -109,7 +110,7 @@ function ItemDialog({ item, pcs, items, entries, saveEntry, cancelEntry, setToas
       <DialogContent>
         <Typography color="text.secondary">1 case = {showPacking(item)} = {showWeight(item, item.pcsPerCase)}</Typography>
         <Typography sx={{ fontSize: "1.6rem", fontWeight: 700, mt: 1.5 }}>{showQty(pcs, item.pcsPerCase)}</Typography>
-        <Typography color="text.secondary" sx={{ mb: 2 }}>{showPcs(pcs)} in total · {showWeight(item, pcs)}</Typography>
+        <Typography color="text.secondary" sx={{ mb: 2 }}>{showSum(pcs, item.pcsPerCase)} · {showWeight(item, pcs)}</Typography>
         {counting ? (
           <Stack spacing={2} sx={{ mb: 3 }}>
             <Typography>Count the stock in the godown and enter what is really there.</Typography>

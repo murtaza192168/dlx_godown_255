@@ -25,18 +25,19 @@ export default function exportSheet({ title, rows, list, items, fileName }) {
     ]),
   ];
   const entries = [
-    head(["Date", "In / Out", "Item", "Cases", "Loose pcs", "Total pcs", "From / To", "Note", "Entered by", "Status"]),
+    head(["Date", "In / Out", "Item", "Cases", "Pcs in 1 case", "Loose pcs", "Total pcs", "From / To", "Note", "Entered by", "Status"]),
     ...[...list].reverse().flatMap((entry) => {
       const item = items.find((i) => i.id === entry.itemId);
       if (!item) return [];
       return [[
-        showDay(entry.date), entry.type === "in" ? "In" : "Out", item.name, ...both(entry.pcs, item), entry.pcs,
+        showDay(entry.date), entry.type === "in" ? "In" : "Out", item.name,
+        split(entry.pcs, item.pcsPerCase).cases, item.pcsPerCase, split(entry.pcs, item.pcsPerCase).loose, entry.pcs,
         entry.party || null, entry.note || REASON[entry.reason] || null, entry.by || null, entry.cancelled ? "Cancelled" : null,
       ]];
     }),
   ];
   return writeExcelFile([
     { sheet: "Stock sheet", data: stock, columns: widths([34, 10, 11, 10, 10, 10, 10, 10, 10, 10, 10, 10, 11, 7]) },
-    { sheet: "Entries", data: entries, columns: widths([14, 9, 34, 9, 10, 10, 24, 28, 26, 11]) },
+    { sheet: "Entries", data: entries, columns: widths([14, 9, 34, 9, 10, 10, 10, 24, 28, 26, 11]) },
   ]).toFile(fileName);
 }

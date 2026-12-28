@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, Paper, Typography } from "@mui/material";
-import { canCancel, showDay, showQty } from "./stock";
+import { canCancel, showDay, showSum } from "./stock";
 import { brand } from "./theme";
 
 const REASON = { opening: "Stock at start", count: "Count corrected" };
@@ -32,7 +32,7 @@ export default function EntryList({ list, items, entries, cancelEntry, showDate 
             <Box sx={{ flexGrow: 1, minWidth: 0 }}>
               <Box sx={{ textDecoration: entry.cancelled ? "line-through" : "none", color: entry.cancelled ? "text.secondary" : "inherit" }}>
                 {showName && <Typography sx={{ fontWeight: 600 }}>{item.name}</Typography>}
-                <Typography sx={{ fontWeight: showName ? 400 : 600 }}>{showQty(entry.pcs, item.pcsPerCase)}</Typography>
+                <Typography sx={{ fontWeight: showName ? 400 : 600 }}>{showSum(entry.pcs, item.pcsPerCase)}</Typography>
               </Box>
               {details && <Typography variant="body2" color="text.secondary" sx={{ overflowWrap: "anywhere" }}>{details}</Typography>}
             </Box>

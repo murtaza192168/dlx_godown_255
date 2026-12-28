@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { availableOn, balances, canCancel, monthRange, sheetRows, shiftDay, showQty, showWeight, split } from "./stock";
+import { availableOn, balances, canCancel, monthRange, sheetRows, shiftDay, showQty, showSum, showWeight, split, withPacking } from "./stock";
 
 const item = { id: "a", name: "Soy", pcsPerCase: 12, weight: 500, unit: "ml" };
 const e = (id, type, date, pcs, more) => ({ id, itemId: "a", type, date, pcs, at: 0, ...more });
@@ -18,6 +18,16 @@ describe("stock", () => {
     expect(showQty(13, 12)).toBe("1 case + 1 pc");
     expect(showQty(0, 12)).toBe("0 cases");
     expect(showQty(-3, 12)).toBe("-3 pcs");
+  });
+  it("shows cases times pieces", () => {
+    expect(showSum(31, 12)).toBe("2 cases × 12 pcs + 7 pcs = 31 pcs");
+    expect(showSum(24, 12)).toBe("2 cases × 12 pcs = 24 pcs");
+    expect(showSum(7, 12)).toBe("7 pcs");
+  });
+  it("keeps each case size separate", () => {
+    const big = { ...item, id: "b", pcsPerCase: 24 };
+    expect(withPacking([item, big], item, 24)).toBe(big);
+    expect(withPacking([item, big], item, 6)).toBeUndefined();
   });
   it("ignores cancelled entries", () => expect(balances(book)).toEqual({ a: 29 }));
   it("limits a backdated exit by later days", () => {
