@@ -1,0 +1,19 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Only people listed in "members" (added by the owner in the Firebase
+    // console, document ID = the person's User UID) can see or change stock.
+    function isMember() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/members/$(request.auth.uid));
+    }
+
+    match /books/{book} {
+      allow read: if isMember();
+      allow create: if isMember();
+      // Rows can be added or marked cancelled, but never erased.
+      allow update: if isMember()
+        && request.resource.data.rows.keys().hasAll(resource.data.rows.keys());
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "name": "Godown 255 Stock",
+  "short_name": "Godown 255",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FAF8F3",
+  "theme_color": "#1C2621",
+  "icons": [{ "src": "/icon.png", "sizes": "512x512", "type": "image/png" }]
+}
