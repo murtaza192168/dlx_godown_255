@@ -20,7 +20,7 @@ npm run lint
 npm run build    # output in dist/, served by Hostinger
 ```
 
-Same flow as the company website: a branch, a pull request, merge to `main`,
+Same flow as the company website: a branch, a pull request, merge to `master`,
 then Hostinger publishes it.
 
 `VITE_DEMO=1 npm run dev` opens a practice copy with sample stock.
