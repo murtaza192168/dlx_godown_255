@@ -2,7 +2,7 @@
 
 Inventory app for Godown no. 255, Kasai Mohallah (Delux Enterprise).
 
-- **Stock**: what is in the godown now, in full cases, loose pieces and weight
+- **Stock**: what is in the godown now, in cases × pcs per case, with total weight
 - **In / Out**: record every entry and exit
 - **Sheet**: opening, in, out and closing stock for any day or month, with Excel download and print
 - **Items**: each product with pieces per case and weight per piece

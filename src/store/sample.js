@@ -9,9 +9,9 @@ const ITEMS = [
   ["Kewpie Mayonnaise", 20, 500, "g", 6, 8],
 ];
 const MOVES = [
-  [0, "out", 2, 6, 0, "Shop 304/305"], [1, "out", 2, 12, 10, "Shop 304/305"],
-  [2, "in", 1, 15, 0, "Supplier"], [3, "out", 1, 3, 4, "Hotel order"],
-  [4, "out", 0, 4, 5, "Shop 304/305"], [1, "in", 0, 20, 0, "Supplier"], [0, "out", 0, 5, 3, "Hotel order"],
+  [0, "out", 2, 6, "Shop 304/305"], [1, "out", 2, 12, "Shop 304/305"],
+  [2, "in", 1, 15, "Supplier"], [3, "out", 1, 3, "Hotel order"],
+  [4, "out", 0, 4, "Shop 304/305"], [1, "in", 0, 20, "Supplier"], [0, "out", 0, 5, "Hotel order"],
 ];
 
 export default function sample() {
@@ -27,6 +27,6 @@ export default function sample() {
     items[`i${i}`] = { id: `i${i}`, name, pcsPerCase, weight, unit, lowCases };
     add(i, "in", 5, cases * pcsPerCase, { reason: "opening" });
   });
-  MOVES.forEach(([i, type, ago, cases, loose, party]) => add(i, type, ago, cases * ITEMS[i][1] + loose, { party }));
+  MOVES.forEach(([i, type, ago, cases, party]) => add(i, type, ago, cases * ITEMS[i][1], { party }));
   return { items, entries };
 }

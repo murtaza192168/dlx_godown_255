@@ -1,5 +1,5 @@
-// All stock arithmetic lives here. Everything is counted in single pieces and
-// only turned back into "cases + loose pieces" when it is shown.
+// All stock arithmetic lives here. Stock moves in full cases only.
+// Entries store pieces (cases × pcs per case), always a whole number of cases.
 //
 // item:  { id, name, pcsPerCase, weight, unit, lowCases, hidden? }
 // entry: { id, itemId, type: "in" | "out", date: "YYYY-MM-DD", pcs, party, note,
@@ -28,30 +28,17 @@ export function showDay(day, options = { day: "numeric", month: "short", year: "
 
 export const signedPcs = (entry) => (entry.type === "in" ? entry.pcs : -entry.pcs);
 
-/** Split pieces into full cases and loose pieces. */
-export function split(pcs, pcsPerCase) {
-  const sign = pcs < 0 ? -1 : 1;
-  const all = Math.abs(pcs);
-  return { cases: sign * Math.floor(all / pcsPerCase) || 0, loose: sign * (all % pcsPerCase) || 0 };
-}
+export const casesOf = (pcs, pcsPerCase) => pcs / pcsPerCase;
 
 const count = (n, one, many) => `${n.toLocaleString("en-IN")} ${Math.abs(n) === 1 ? one : many}`;
 export const showCases = (n) => count(n, "case", "cases");
 export const showPcs = (n) => count(n, "pc", "pcs");
 
-export function showQty(pcs, pcsPerCase) {
-  const { cases, loose } = split(pcs, pcsPerCase);
-  if (!loose) return showCases(cases);
-  if (!cases) return showPcs(loose);
-  return `${showCases(cases)} + ${showPcs(Math.abs(loose))}`;
-}
+export const showQty = (pcs, pcsPerCase) => showCases(casesOf(pcs, pcsPerCase));
 
-/** The full sum, as written on a carton slip: "2 cases × 12 pcs + 7 pcs = 31 pcs" */
-export function showSum(pcs, pcsPerCase) {
-  const { cases, loose } = split(pcs, pcsPerCase);
-  if (!cases) return showPcs(pcs);
-  return `${showCases(cases)} × ${showPcs(pcsPerCase)}${loose ? ` + ${showPcs(Math.abs(loose))}` : ""} = ${showPcs(pcs)}`;
-}
+/** The full sum, as written on a carton slip: "2 cases × 12 pcs = 24 pcs" */
+export const showSum = (pcs, pcsPerCase) =>
+  `${showQty(pcs, pcsPerCase)} × ${showPcs(pcsPerCase)} = ${showPcs(pcs)}`;
 
 /** The same product in another case size, or undefined if it is not in the list. */
 export const withPacking = (items, item, pcsPerCase) =>

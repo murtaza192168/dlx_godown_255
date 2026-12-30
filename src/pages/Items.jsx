@@ -51,7 +51,6 @@ function ItemForm({ item, items, entries, saveItem, saveEntry, setToast, onClose
   const [unit, setUnit] = useState(item.unit || "g");
   const [lowCases, setLowCases] = useState(String(item.lowCases || ""));
   const [cases, setCases] = useState("");
-  const [loose, setLoose] = useState("");
 
   // Changing the case size later would silently change every old count.
   const used = !isNew && entries.some((e) => e.itemId === item.id && !e.cancelled);
@@ -61,7 +60,7 @@ function ItemForm({ item, items, entries, saveItem, saveEntry, setToast, onClose
     (i) => i.id !== item.id && i.name.toLowerCase() === draft.name.toLowerCase()
       && i.pcsPerCase === draft.pcsPerCase && i.weight === draft.weight && i.unit === unit
   );
-  const opening = Number(cases) * draft.pcsPerCase + Number(loose);
+  const opening = Number(cases) * draft.pcsPerCase;
 
   function submit(event) {
     event.preventDefault();
@@ -99,10 +98,7 @@ function ItemForm({ item, items, entries, saveItem, saveEntry, setToast, onClose
             {isNew && (
               <Box>
                 <Typography sx={{ mb: 1.5, fontWeight: 600 }}>Already in the godown today</Typography>
-                <Stack direction="row" spacing={1.5}>
-                  <NumberField label="Full cases" value={cases} onChange={setCases} fullWidth />
-                  <NumberField label="Loose pieces" value={loose} onChange={setLoose} fullWidth />
-                </Stack>
+                <NumberField label="No. of cases" value={cases} onChange={setCases} fullWidth />
                 {ready && opening > 0 && <Typography color="text.secondary" sx={{ mt: 1 }}>Starting stock: {showSum(opening, draft.pcsPerCase)}</Typography>}
               </Box>
             )}

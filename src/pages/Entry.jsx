@@ -13,7 +13,6 @@ export default function Entry({ items, entries, saveItem, saveEntry, cancelEntry
   const [pickedDate, setDate] = useState(null); // null = today, even if left open overnight
   const [cases, setCases] = useState("");
   const [perCase, setPerCase] = useState(() => String(items.find((i) => i.id === startItem)?.pcsPerCase || ""));
-  const [loose, setLoose] = useState("");
   const [party, setParty] = useState("");
   const [note, setNote] = useState("");
 
@@ -25,7 +24,7 @@ export default function Entry({ items, entries, saveItem, saveEntry, cancelEntry
   // Cartons of another size are counted as their own item, so "cases" always means one size.
   const listed = picked && withPacking(items, picked, size);
   const item = picked && size > 0 ? listed || { ...picked, id: undefined, pcsPerCase: size, lowCases: 0 } : null;
-  const pcs = item ? Number(cases) * item.pcsPerCase + Number(loose) : 0;
+  const pcs = item ? Number(cases) * item.pcsPerCase : 0;
   const now = item ? balances(entries)[item.id] || 0 : 0;
   const available = item ? Math.max(0, availableOn(entries, item.id, date)) : 0;
   const tooMuch = item && !isIn && pcs > available;
@@ -50,7 +49,6 @@ export default function Entry({ items, entries, saveItem, saveEntry, cancelEntry
     setItemId(null);
     setPerCase("");
     setCases("");
-    setLoose("");
     setNote("");
   }
 
@@ -96,12 +94,6 @@ export default function Entry({ items, entries, saveItem, saveEntry, cancelEntry
           <NumberField label="No. of cases" value={cases} onChange={setCases} />
           <span className="sign">×</span>
           <NumberField label="Pcs in 1 case" value={perCase} onChange={setPerCase} disabled={!picked} />
-          <NumberField label="+ Loose pcs" value={loose} onChange={setLoose} />
-          <span className="sign">=</span>
-          <Box sx={{ pl: 1 }}>
-            <Typography variant="body2" color="text.secondary">Total pieces</Typography>
-            <Typography sx={{ fontSize: "1.4rem", fontWeight: 700, lineHeight: 1.2 }}>{pcs.toLocaleString("en-IN")}</Typography>
-          </Box>
         </Box>
         {item && !listed && (
           <Alert severity={isIn ? "info" : "warning"}>

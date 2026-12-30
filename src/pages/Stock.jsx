@@ -4,7 +4,7 @@ import {
 } from "@mui/material";
 import EntryList from "../EntryList";
 import NumberField from "../NumberField";
-import { availableOn, balances, newestFirst, showCases, showPacking, showPcs, showQty, showSum, showWeight, split, toDay } from "../stock";
+import { availableOn, balances, casesOf, newestFirst, showPacking, showPcs, showQty, showSum, showWeight, toDay } from "../stock";
 import { brand } from "../theme";
 
 export default function Stock({ items, entries, saveEntry, cancelEntry, setToast, goEntry, goItems }) {
@@ -30,7 +30,7 @@ export default function Stock({ items, entries, saveEntry, cancelEntry, setToast
   const lowCount = items.filter(isLow).length;
   const words = search.toLowerCase().split(/\s+/).filter(Boolean);
   const shown = items.filter((i) => words.every((w) => i.name.toLowerCase().includes(w)) && (!lowOnly || isLow(i)));
-  const fullCases = items.reduce((sum, i) => sum + split(pcsOf(i), i.pcsPerCase).cases, 0);
+  const fullCases = items.reduce((sum, i) => sum + casesOf(pcsOf(i), i.pcsPerCase), 0);
   const open = items.find((i) => i.id === openId);
 
   return (
@@ -49,9 +49,7 @@ export default function Stock({ items, entries, saveEntry, cancelEntry, setToast
       )}
       {!shown.length && <Typography color="text.secondary">No item found.</Typography>}
       <Paper variant="outlined">
-        {shown.map((item, index) => {
-          const { cases, loose } = split(pcsOf(item), item.pcsPerCase);
-          return (
+        {shown.map((item, index) => (
             <Box
               key={item.id}
               component="button"
@@ -66,15 +64,14 @@ export default function Stock({ items, entries, saveEntry, cancelEntry, setToast
                 {isLow(item) && <Typography variant="body2" color="error" sx={{ fontWeight: 600 }}>{pcsOf(item) < 0 ? "Below zero: check entries" : "Running low"}</Typography>}
               </Box>
               <Box sx={{ textAlign: "right", flex: "none" }}>
-                <Typography sx={{ fontWeight: 700, fontSize: "1.1rem", color: isLow(item) ? brand.out : brand.ink }}>{showCases(cases)} × {showPcs(item.pcsPerCase)}</Typography>
+                <Typography sx={{ fontWeight: 700, fontSize: "1.1rem", color: isLow(item) ? brand.out : brand.ink }}>{showQty(pcsOf(item), item.pcsPerCase)} × {showPcs(item.pcsPerCase)}</Typography>
                 <Typography variant="body2" color="text.secondary">
-                  {loose !== 0 && `+ ${showPcs(loose)} `}= {showPcs(pcsOf(item))}
+                  = {showPcs(pcsOf(item))}
                 </Typography>
                 <Typography variant="body2" color="text.secondary">{showWeight(item, pcsOf(item))}</Typography>
               </Box>
             </Box>
-          );
-        })}
+        ))}
       </Paper>
       {open && (
         <ItemDialog
@@ -89,11 +86,9 @@ export default function Stock({ items, entries, saveEntry, cancelEntry, setToast
 
 function ItemDialog({ item, pcs, items, entries, saveEntry, cancelEntry, setToast, goEntry, onClose }) {
   const [counting, setCounting] = useState(false);
-  const now = split(pcs, item.pcsPerCase);
-  const [cases, setCases] = useState(String(Math.max(0, now.cases)));
-  const [loose, setLoose] = useState(String(Math.max(0, now.loose)));
+  const [cases, setCases] = useState(String(Math.max(0, casesOf(pcs, item.pcsPerCase))));
   const history = entries.filter((e) => e.itemId === item.id).sort(newestFirst);
-  const counted = Number(cases) * item.pcsPerCase + Number(loose);
+  const counted = Number(cases) * item.pcsPerCase;
   const diff = counted - pcs;
   const today = toDay();
   const blocked = diff < 0 && availableOn(entries, item.id, today) < -diff;
@@ -113,11 +108,8 @@ function ItemDialog({ item, pcs, items, entries, saveEntry, cancelEntry, setToas
         <Typography color="text.secondary" sx={{ mb: 2 }}>{showSum(pcs, item.pcsPerCase)} · {showWeight(item, pcs)}</Typography>
         {counting ? (
           <Stack spacing={2} sx={{ mb: 3 }}>
-            <Typography>Count the stock in the godown and enter what is really there.</Typography>
-            <Stack direction="row" spacing={1.5}>
-              <NumberField label="Full cases" value={cases} onChange={setCases} fullWidth />
-              <NumberField label="Loose pieces" value={loose} onChange={setLoose} fullWidth />
-            </Stack>
+            <Typography>Count the cases in the godown and enter what is really there.</Typography>
+            <NumberField label="No. of cases" value={cases} onChange={setCases} fullWidth />
             {diff !== 0 && !blocked && (
               <Alert severity="info">{showQty(Math.abs(diff), item.pcsPerCase)} {diff > 0 ? "more" : "less"} than the app shows. This will be recorded as a correction.</Alert>
             )}
