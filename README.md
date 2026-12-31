@@ -17,15 +17,24 @@ npm install
 npm run dev      # open the app
 npm test         # stock calculations
 npm run lint
-npm run build    # output in dist/, served by Hostinger
+npm run build    # output in dist/, served by Cloudflare
 ```
 
 Same flow as the company website: a branch, a pull request, merge to `master`,
-then Hostinger publishes it.
+then Cloudflare builds and publishes it.
 
 `VITE_DEMO=1 npm run dev` opens a practice copy with sample stock.
 
-## Connect the cloud (once)
+## Cloudflare (once)
+
+In the Cloudflare dashboard: Workers & Pages > Create > import this repository.
+
+- Project name: `godown-255` (same as `name` in `wrangler.jsonc`)
+- Production branch: `master`
+- Build command: `npm run build`
+- Deploy command: `npx wrangler deploy`
+
+## Shared storage (once)
 
 Until this is done, entries are saved only on the device they were typed on, and
 they are not copied to the cloud later. Connect before starting real records.

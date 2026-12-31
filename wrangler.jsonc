@@ -1,0 +1,10 @@
+{
+  // Cloudflare Workers: serves the built app from dist/. No server code.
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "godown-255", // must match the project name in the Cloudflare dashboard
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application"
+  }
+}
